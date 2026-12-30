@@ -324,6 +324,10 @@ echo "==> Installing MacTahoe icon theme (default + Tahoe tint variants) and cur
 for cur_theme in MacTahoe-cursors MacTahoe-dark-cursors; do
   if [[ -d "/usr/share/icons/${cur_theme}" ]]; then
     cp -a "/usr/share/icons/${cur_theme}" "${AIROOTFS}/usr/share/icons/"
+    # CRITICAL v7.1 cursor fix: remove broken metadata.json-only cursors_scalable dirs (missing .svg files
+    # cause kwin_wayland to fail rendering default/dnd-move and draw an invisible cursor on click/drag!).
+    # Keeps complete raster XCursor sets in cursors/ with clean breeze_cursors fallback via Inherits=.
+    rm -rf "${AIROOTFS}/usr/share/icons/${cur_theme}/cursors_scalable"
     idx="${AIROOTFS}/usr/share/icons/${cur_theme}/index.theme"
     if [[ -f "${idx}" ]]; then
       if grep -q '^Inherits=' "${idx}"; then
@@ -467,6 +471,22 @@ echo "==> Running mkarchiso to build bootable ISO..."
 pacman -Scc --noconfirm >/dev/null 2>&1 || true
 df -h || true
 mkarchiso -v -w "${WORK_DIR}" -o "${OUT_DIR}" "${PROFILE_DIR}"
+
+echo "==> Verifying cursor theme integrity inside built airootfs..."
+for cur_theme in MacTahoe-cursors MacTahoe-dark-cursors; do
+  cdir="${WORK_DIR}/x86_64/airootfs/usr/share/icons/${cur_theme}"
+  if [[ -d "${cdir}" ]]; then
+    if [[ -d "${cdir}/cursors_scalable" ]]; then
+      for sdir in "${cdir}/cursors_scalable"/*/; do
+        [[ -d "${sdir}" ]] || continue
+        compgen -G "${sdir}*.svg" >/dev/null || { echo "ERROR: Broken scalable cursor dir missing .svg: ${sdir}" >&2; exit 1; }
+      done
+    fi
+    [[ -e "${cdir}/cursors/default" || -e "${cdir}/cursors/left_ptr" ]] || { echo "ERROR: Missing default/left_ptr cursor in ${cur_theme}" >&2; exit 1; }
+    [[ -e "${cdir}/cursors/dnd-move" || -e "${cdir}/cursors/fleur" ]] || { echo "ERROR: Missing dnd-move/fleur cursor in ${cur_theme}" >&2; exit 1; }
+    echo "==> [ASSERT] ${cur_theme}: cursors OK (no broken cursors_scalable)."
+  fi
+done
 
 echo "==> Verifying Wayland-safe VirtualBox autostart..."
 if [[ -f "${WORK_DIR}/x86_64/airootfs/etc/xdg/autostart/vboxclient.desktop" ]]; then

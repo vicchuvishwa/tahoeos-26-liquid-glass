@@ -107,6 +107,18 @@ pick_safe_cursor_theme() {
         return 0
       fi
     done
+    # Guard against broken cursors_scalable dirs (metadata.json with missing .svg -> invisible cursor!)
+    if [[ -d /usr/share/icons/MacTahoe-cursors/cursors_scalable ]]; then
+      local sdir sname
+      for sdir in /usr/share/icons/MacTahoe-cursors/cursors_scalable/*; do
+        [[ -d "${sdir}" ]] || continue
+        sname="$(basename "${sdir}")"
+        if [[ -f "${sdir}/metadata.json" && ! -f "${sdir}/${sname}.svg" ]]; then
+          echo "breeze_cursors"
+          return 0
+        fi
+      done
+    fi
   fi
   echo "${want}"
 }
@@ -317,14 +329,25 @@ cmd_verify_cursor() {
   echo "VBoxDRMClient count: $(pgrep -xc VBoxDRMClient 2>/dev/null || true)"
   echo "VBoxClient count: $(pgrep -xc VBoxClient 2>/dev/null || true)"
   echo "Selected safe cursor theme: $(pick_safe_cursor_theme)"
-  echo "MacTahoe-cursors missing shapes:"
+  echo "MacTahoe-cursors missing shapes/SVGs:"
   local shape missing=0
   for shape in left_ptr default pointer hand2 text xterm arrow; do
     if [[ ! -e "/usr/share/icons/MacTahoe-cursors/cursors/${shape}" ]]; then
-      echo "  MISSING: ${shape}"
+      echo "  MISSING bitmap: ${shape}"
       missing=1
     fi
   done
+  if [[ -d /usr/share/icons/MacTahoe-cursors/cursors_scalable ]]; then
+    local sdir sname
+    for sdir in /usr/share/icons/MacTahoe-cursors/cursors_scalable/*; do
+      [[ -d "${sdir}" ]] || continue
+      sname="$(basename "${sdir}")"
+      if [[ -f "${sdir}/metadata.json" && ! -f "${sdir}/${sname}.svg" ]]; then
+        echo "  BROKEN scalable: ${sname} (missing ${sname}.svg)"
+        missing=1
+      fi
+    done
+  fi
   [[ "${missing}" -eq 0 ]] && echo "  (none)"
 }
 

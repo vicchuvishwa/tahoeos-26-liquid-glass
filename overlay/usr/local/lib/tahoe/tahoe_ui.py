@@ -450,7 +450,23 @@ def ensure_overlay_platform() -> None:
     if os.environ.get("QT_QPA_PLATFORM"):
         return
     session = os.environ.get("XDG_SESSION_TYPE", "").lower()
-    if session == "wayland" and os.environ.get("DISPLAY"):
+    if session != "wayland" and not os.environ.get("WAYLAND_DISPLAY"):
+        return
+    display = os.environ.get("DISPLAY", "")
+    if not display:
+        env_out = run_cmd(["systemctl", "--user", "show-environment"], timeout=1.0)
+        for line in env_out.splitlines():
+            if line.startswith("DISPLAY=") and len(line) > 8:
+                display = line.split("=", 1)[1].strip()
+                break
+    if not display:
+        xdir = Path("/tmp/.X11-unix")
+        if xdir.is_dir():
+            socks = sorted(p.name for p in xdir.glob("X*") if p.name[1:].isdigit())
+            if socks:
+                display = f":{socks[0][1:]}"
+    if display:
+        os.environ["DISPLAY"] = display
         os.environ["QT_QPA_PLATFORM"] = "xcb"
 
 

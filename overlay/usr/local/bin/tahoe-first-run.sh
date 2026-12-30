@@ -6,7 +6,7 @@ if [[ "${1:-}" == "--force" ]]; then
   FORCE=1
 fi
 
-STAMP="${HOME}/.config/.tahoe-26-v7-liquid-glass-initialized"
+STAMP="${HOME}/.config/.tahoe-26-v7.1-liquid-glass-initialized"
 if [[ "${FORCE}" -eq 0 && -f "${STAMP}" ]]; then
   exit 0
 fi
@@ -158,6 +158,51 @@ if command -v kwriteconfig6 >/dev/null 2>&1; then
   kwriteconfig6 --file kcminputrc --group Mouse --key cursorSize "24"
   kwriteconfig6 --file kwinrc --group Plugins --key hidecursorEnabled "false"
   kwriteconfig6 --file kwinrc --group Plugins --key shakecursorEnabled "false"
+
+  # Native KWin window rules so Tahoe Widgets/CC/Spotlight never appear in Dock
+  # and Widgets always anchor cleanly at (16,40) even under pure Wayland (no XWayland)!
+  kwriteconfig6 --file kwinrulesrc --group "General" --key "count" "3"
+  kwriteconfig6 --file kwinrulesrc --group "General" --key "rules" "1,2,3"
+  kwriteconfig6 --file kwinrulesrc --group "1" --key "Description" "Tahoe Widgets"
+  kwriteconfig6 --file kwinrulesrc --group "1" --key "title" "Tahoe Widgets"
+  kwriteconfig6 --file kwinrulesrc --group "1" --key "titlematch" "1"
+  kwriteconfig6 --file kwinrulesrc --group "1" --key "position" "16,40"
+  kwriteconfig6 --file kwinrulesrc --group "1" --key "positionrule" "2"
+  kwriteconfig6 --file kwinrulesrc --group "1" --key "skiptaskbar" "true"
+  kwriteconfig6 --file kwinrulesrc --group "1" --key "skiptaskbarrule" "2"
+  kwriteconfig6 --file kwinrulesrc --group "1" --key "skippager" "true"
+  kwriteconfig6 --file kwinrulesrc --group "1" --key "skippagerrule" "2"
+  kwriteconfig6 --file kwinrulesrc --group "1" --key "skipswitcher" "true"
+  kwriteconfig6 --file kwinrulesrc --group "1" --key "skipswitcherrule" "2"
+  kwriteconfig6 --file kwinrulesrc --group "1" --key "below" "true"
+  kwriteconfig6 --file kwinrulesrc --group "1" --key "belowrule" "2"
+  kwriteconfig6 --file kwinrulesrc --group "2" --key "Description" "Tahoe Control Center"
+  kwriteconfig6 --file kwinrulesrc --group "2" --key "title" "Tahoe Control Center"
+  kwriteconfig6 --file kwinrulesrc --group "2" --key "titlematch" "1"
+  kwriteconfig6 --file kwinrulesrc --group "2" --key "skiptaskbar" "true"
+  kwriteconfig6 --file kwinrulesrc --group "2" --key "skiptaskbarrule" "2"
+  kwriteconfig6 --file kwinrulesrc --group "2" --key "skippager" "true"
+  kwriteconfig6 --file kwinrulesrc --group "2" --key "skippagerrule" "2"
+  kwriteconfig6 --file kwinrulesrc --group "2" --key "skipswitcher" "true"
+  kwriteconfig6 --file kwinrulesrc --group "2" --key "skipswitcherrule" "2"
+  kwriteconfig6 --file kwinrulesrc --group "2" --key "above" "true"
+  kwriteconfig6 --file kwinrulesrc --group "2" --key "aboverule" "2"
+  kwriteconfig6 --file kwinrulesrc --group "3" --key "Description" "Tahoe Spotlight"
+  kwriteconfig6 --file kwinrulesrc --group "3" --key "title" "Spotlight Search"
+  kwriteconfig6 --file kwinrulesrc --group "3" --key "titlematch" "1"
+  kwriteconfig6 --file kwinrulesrc --group "3" --key "skiptaskbar" "true"
+  kwriteconfig6 --file kwinrulesrc --group "3" --key "skiptaskbarrule" "2"
+  kwriteconfig6 --file kwinrulesrc --group "3" --key "skippager" "true"
+  kwriteconfig6 --file kwinrulesrc --group "3" --key "skippagerrule" "2"
+  kwriteconfig6 --file kwinrulesrc --group "3" --key "skipswitcher" "true"
+  kwriteconfig6 --file kwinrulesrc --group "3" --key "skipswitcherrule" "2"
+  kwriteconfig6 --file kwinrulesrc --group "3" --key "above" "true"
+  kwriteconfig6 --file kwinrulesrc --group "3" --key "aboverule" "2"
+
+  # Gently wake lazy XWayland once so XCB overlays (tahoe-widgets/CC/Spotlight) connect immediately
+  if [[ -n "${DISPLAY:-}" ]] && command -v xrandr >/dev/null 2>&1; then
+    timeout 3 xrandr --current >/dev/null 2>&1 || true
+  fi
   kwriteconfig6 --file krunnerrc --group General --key FreeFloating "true"
   kwriteconfig6 --file baloofilerc --group "Basic Settings" --key "Indexing-Enabled" "false"
 
@@ -340,6 +385,9 @@ clock.writeConfig("customDateFormat", "ddd MMM d");
 clock.writeConfig("use24hFormat", 0);
 clock.writeConfig("showSeconds", 0);
 clock.writeConfig("boldText", false);
+clock.writeConfig("autoFontAndSize", false);
+clock.writeConfig("fontSize", 10);
+clock.writeConfig("fontWeight", 500);
 clock.writeConfig("fontFamily", "Inter");
 
 // Bottom centered floating Liquid Glass capsule dock + Downloads stack + Trash

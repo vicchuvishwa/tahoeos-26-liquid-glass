@@ -18,6 +18,17 @@ if [ -d /usr/share/icons/breeze_cursors ]; then
         break
       fi
     done
+    # Guard against broken cursors_scalable dirs (metadata.json with missing .svg -> invisible cursor!)
+    if [ "${CURSOR_THEME}" = "MacTahoe-cursors" ] && [ -d /usr/share/icons/MacTahoe-cursors/cursors_scalable ]; then
+      for sdir in /usr/share/icons/MacTahoe-cursors/cursors_scalable/*; do
+        [ -d "${sdir}" ] || continue
+        sname="$(basename "${sdir}")"
+        if [ -f "${sdir}/metadata.json" ] && [ ! -f "${sdir}/${sname}.svg" ]; then
+          CURSOR_THEME="breeze_cursors"
+          break
+        fi
+      done
+    fi
   fi
 fi
 export XCURSOR_THEME="${CURSOR_THEME}"

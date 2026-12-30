@@ -72,12 +72,12 @@ jobs:
           fi
           ls -lh ../release_assets/
 
-      - name: Publish GitHub Release v7.0-liquid-glass
+      - name: Publish GitHub Release v7.1-liquid-glass
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release delete "v7.0-liquid-glass" --repo "$GITHUB_REPOSITORY" --yes 2>/dev/null || true
-          gh release create "v7.0-liquid-glass" release_assets/* \
+          gh release delete "v7.1-liquid-glass" --repo "$GITHUB_REPOSITORY" --yes 2>/dev/null || true
+          gh release create "v7.1-liquid-glass" release_assets/* \
             --repo "$GITHUB_REPOSITORY" \
-            --title "TahoeOS 26 v7.0 — True Optical Liquid Glass Edition" \
-            --notes "Isolated v7.0 Optical Liquid Glass build (original v6.1 repo untouched): continuous-curvature squircle SDF Snell's Law refraction with chromatic dispersion, dual-lobe directional Fresnel specular rims, ultra-clear glass menu bar & floating dock, Clear vs Regular glass hierarchy (Widgets, Control Center, Sliders, Spotlight, Edit Mode drawer), Live Optics Studio in About TahoeOS 26 (Refraction/Clarity/Dispersion), Inter & JetBrains Mono fontconfig assertions, Alt+Space Spotlight fix, zstd squashfs, zram swap, and Oracle VirtualBox 7.2.24 smoothness."
+            --title "TahoeOS 26 v7.1 — True Optical Liquid Glass + Cursor Fix" \
+            --notes "v7.1 fix release (isolated repo; original v6.1 untouched): fixes invisible click/drag mouse cursor root cause (removes broken metadata.json-only MacTahoe-cursors/cursors_scalable dirs + adds hard CI assertion), adds KWin rules for Widgets (16,40, no W dock icon) and Control Center/Spotlight, fixes lazy XWayland fallback, refines top-bar clock proportion, and keeps true SDF Snell's Law Liquid Glass refraction, Inter typography, Alt+Space Spotlight, and VirtualBox 7.2.24 smoothness."
