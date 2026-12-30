@@ -71,7 +71,7 @@ class GameOverlay(QWidget):
         self.mem_pct, self.mem_txt = _read_mem_pct()
         self.ctrl_ok, self.ctrl_name = _detect_controller()
         self.muted = False
-        self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        ui.set_interactive_cursor(self)
         ui.place_window(self, "game_hud", margin_x=24, margin_y=12, top_bar_min=44)
 
         self.timer = QTimer(self)

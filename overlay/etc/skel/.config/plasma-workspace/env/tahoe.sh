@@ -4,7 +4,23 @@
 export QT_QPA_PLATFORMTHEME=kde
 export GTK_USE_PORTAL=1
 export KDE_NO_GLOBAL_MENU=0
-export XCURSOR_THEME=MacTahoe-cursors
+
+# Select cursor theme safely: verify MacTahoe-cursors has core X11/Wayland shapes,
+# otherwise fall back to breeze_cursors so no click/hover state can turn invisible.
+CURSOR_THEME="MacTahoe-cursors"
+if [ -d /usr/share/icons/breeze_cursors ]; then
+  if [ "${TAHOE_SAFE_CURSOR:-0}" = "1" ]; then
+    CURSOR_THEME="breeze_cursors"
+  else
+    for shape in left_ptr default pointer hand2 text xterm arrow; do
+      if [ ! -e "/usr/share/icons/MacTahoe-cursors/cursors/${shape}" ]; then
+        CURSOR_THEME="breeze_cursors"
+        break
+      fi
+    done
+  fi
+fi
+export XCURSOR_THEME="${CURSOR_THEME}"
 export XCURSOR_SIZE=24
 
 # Seed kglobalshortcutsrc BEFORE kwin_wayland initializes embedded kglobalaccel so
@@ -54,18 +70,17 @@ _launch=Meta+G,none,Game Overlay
 EOF
 fi
 
-# VirtualBox 7.2 / VM hypervisor stability & smoothness guardrails
+# VirtualBox 7.2 / VM hypervisor stability & cursor-visibility guardrails
 if command -v systemd-detect-virt >/dev/null 2>&1; then
   VIRT="$(systemd-detect-virt 2>/dev/null || echo none)"
   case "${VIRT}" in
     oracle|vmware|qemu|kvm|virtualbox|bochs|microsoft|xen)
-      # Proven v4/v5/v6.1 VirtualBox VMSVGA black-screen & disappearing-cursor fixes
+      # Proven VirtualBox VMSVGA black-screen & disappearing-cursor fixes
       export KWIN_FORCE_SW_CURSOR=1
       export KWIN_DRM_NO_AMS=1
       export KWIN_DRM_USE_MODIFIERS=0
       export KWIN_DRM_NO_DIRECT_SCANOUT=1
       export WLR_NO_HARDWARE_CURSORS=1
-      # Avoid VRR stalls on virtualized displays
       export KWIN_NO_VRR=1
 
       # Do NOT unconditionally force LIBGL_ALWAYS_SOFTWARE=1 when 3D acceleration
@@ -74,9 +89,21 @@ if command -v systemd-detect-virt >/dev/null 2>&1; then
         export LIBGL_ALWAYS_SOFTWARE=1
         export QSG_RENDER_LOOP=basic
       elif ! ls /dev/dri/renderD* >/dev/null 2>&1; then
-        # No 3D render node (2D fallback): use single-threaded Qt scene graph loop
-        # to prevent threaded swap deadlocks/stutters on software Mesa.
         export QSG_RENDER_LOOP=basic
+      fi
+
+      # Ensure systemd --user / plasma-kwin_wayland.service ALWAYS inherits cursor/DRM
+      # vars on Arch Plasma 6.8 (where kwin_wayland is launched via systemd --user).
+      if command -v dbus-update-activation-environment >/dev/null 2>&1; then
+        dbus-update-activation-environment --systemd \
+          KWIN_FORCE_SW_CURSOR KWIN_DRM_NO_AMS KWIN_DRM_USE_MODIFIERS \
+          KWIN_DRM_NO_DIRECT_SCANOUT KWIN_NO_VRR WLR_NO_HARDWARE_CURSORS \
+          XCURSOR_THEME XCURSOR_SIZE >/dev/null 2>&1 || true
+      elif command -v systemctl >/dev/null 2>&1; then
+        systemctl --user set-environment \
+          KWIN_FORCE_SW_CURSOR=1 KWIN_DRM_NO_AMS=1 KWIN_DRM_USE_MODIFIERS=0 \
+          KWIN_DRM_NO_DIRECT_SCANOUT=1 KWIN_NO_VRR=1 WLR_NO_HARDWARE_CURSORS=1 \
+          "XCURSOR_THEME=${XCURSOR_THEME}" "XCURSOR_SIZE=${XCURSOR_SIZE}" >/dev/null 2>&1 || true
       fi
       ;;
   esac

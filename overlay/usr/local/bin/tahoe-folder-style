@@ -95,7 +95,7 @@ class FolderStyleApp(QWidget):
             b.setIconSize(ui.make_tahoe_size(48, 48))
             b.setFixedSize(62, 62)
             b.setToolTip(label)
-            b.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+            ui.set_interactive_cursor(b)
             b.clicked.connect(lambda _=False, i=idx: self.select_color(i))
             self.folder_btns.append(b)
             folder_row.addWidget(b)

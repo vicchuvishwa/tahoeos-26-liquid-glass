@@ -79,10 +79,25 @@ sed -i -E '/^(virtualbox-guest-utils-nox|grml-zsh-config|clonezilla|cloud-init|b
 awk 'NF && $1 !~ /^#/ && !seen[$0]++' "${PROFILE_DIR}/packages.x86_64" > "${PROFILE_DIR}/packages.x86_64.tmp"
 mv "${PROFILE_DIR}/packages.x86_64.tmp" "${PROFILE_DIR}/packages.x86_64"
 
-# Prevent terminus-font from overriding Inter/sans-serif with bitmap Terminus inside X11/Wayland apps
+# Prevent terminus-font from overriding Inter/sans-serif with bitmap Terminus, and replace
+# VirtualBox's autostart vboxclient.desktop with a Wayland-safe launcher (no broken X11 VBoxClient
+# errors or duplicate VBoxDRMClient processes inside PURE_WAYLAND sessions).
 if [[ -f "${PROFILE_DIR}/pacman.conf" ]]; then
-  sed -i '/^\[options\]/a NoExtract = etc/fonts/conf.d/*terminus*.conf' "${PROFILE_DIR}/pacman.conf"
+  sed -i '/^\[options\]/a NoExtract = etc/fonts/conf.d/*terminus*.conf etc/xdg/autostart/vboxclient.desktop' "${PROFILE_DIR}/pacman.conf"
 fi
+
+mkdir -p "${AIROOTFS}/etc/xdg/autostart"
+cat > "${AIROOTFS}/etc/xdg/autostart/vboxclient.desktop" <<'EOF'
+[Desktop Entry]
+Type=Application
+Encoding=UTF-8
+Version=1.0
+Name=vboxclient
+Comment=VirtualBox User Session Services (Wayland-safe)
+Exec=sh -c '[ -n "$WAYLAND_DISPLAY" ] && exec /usr/bin/VBoxClient --clipboard || exec /usr/bin/VBoxClient-all'
+X-GNOME-Autostart-enabled=true
+X-KDE-autostart-after=panel
+EOF
 
 # Ensure fontconfig cache is rebuilt inside airootfs AFTER all font packages are installed
 mkdir -p "${AIROOTFS}/etc/pacman.d/hooks"
@@ -303,12 +318,21 @@ done
 echo "==> Installing MacTahoe icon theme (default + Tahoe tint variants) and cursors into airootfs..."
 "${SRC_CACHE}/MacTahoe-icon-theme/install.sh" -d "${AIROOTFS}/usr/share/icons" -t default purple red orange yellow green grey
 "${SRC_CACHE}/MacTahoe-icon-theme/cursors/install.sh" || true
-if [[ -d /usr/share/icons/MacTahoe-cursors ]]; then
-  cp -a /usr/share/icons/MacTahoe-cursors "${AIROOTFS}/usr/share/icons/"
-fi
-if [[ -d /usr/share/icons/MacTahoe-dark-cursors ]]; then
-  cp -a /usr/share/icons/MacTahoe-dark-cursors "${AIROOTFS}/usr/share/icons/"
-fi
+for cur_theme in MacTahoe-cursors MacTahoe-dark-cursors; do
+  if [[ -d "/usr/share/icons/${cur_theme}" ]]; then
+    cp -a "/usr/share/icons/${cur_theme}" "${AIROOTFS}/usr/share/icons/"
+    idx="${AIROOTFS}/usr/share/icons/${cur_theme}/index.theme"
+    if [[ -f "${idx}" ]]; then
+      if grep -q '^Inherits=' "${idx}"; then
+        sed -i 's/^Inherits=.*/Inherits=breeze_cursors,hicolor/' "${idx}"
+      else
+        sed -i '/^\[Icon Theme\]/a Inherits=breeze_cursors,hicolor' "${idx}"
+      fi
+    else
+      printf '[Icon Theme]\nName=%s\nInherits=breeze_cursors,hicolor\n' "${cur_theme}" > "${idx}"
+    fi
+  fi
+done
 
 echo "==> Installing MacTahoe GTK theme (dark + light, blur variant) into airootfs..."
 sed -i 's/setterm -cursor/true # setterm -cursor/g' "${SRC_CACHE}/MacTahoe-gtk-theme/libs/lib-core.sh"

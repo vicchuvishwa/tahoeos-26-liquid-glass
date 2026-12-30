@@ -50,7 +50,7 @@ class PillTile(QWidget):
         self.hovered = False
         self.pad = 6
         self.setFixedSize(142 + self.pad * 2, 64 + self.pad * 2)
-        self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        ui.set_interactive_cursor(self)
 
     def set_state(self, subtitle: str, active: bool, title: str | None = None) -> None:
         if title is not None:
@@ -85,11 +85,11 @@ class PillTile(QWidget):
         w, h = 142, 64
 
         if self.active:
-            tc = QColor(255, 255, 255, 42 if not self.hovered else 64)
-            bc = QColor(195, 232, 255, 30 if not self.hovered else 52)
+            tc = QColor(255, 255, 255, 38 if not self.hovered else 58)
+            bc = QColor(218, 238, 255, 24 if not self.hovered else 42)
         else:
-            tc = QColor(62, 118, 168, 48 if self.hovered else 32)
-            bc = QColor(44, 96, 150, 42 if self.hovered else 28)
+            tc = QColor(255, 255, 255, 34 if self.hovered else 22)
+            bc = QColor(210, 230, 250, 26 if self.hovered else 16)
 
         glass = ui.render_glass_pixmap(
             w, h, radius=32.0,
@@ -151,7 +151,7 @@ class CircleGlyphTile(QWidget):
         self.setFixedSize(size + self.pad * 2, size + self.pad * 2)
         self.setToolTip(tooltip)
         if style_kind != "empty_slot":
-            self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+            ui.set_interactive_cursor(self)
 
     def set_active(self, active: bool) -> None:
         self.active = active
@@ -211,9 +211,9 @@ class CircleGlyphTile(QWidget):
                 bc = QColor(220, 236, 255, 184)
                 glyph_c = QColor("#007AFF")
             else:
-                tc = QColor(255, 255, 255, 48 if self.hovered else 32)
-                bc = QColor(186, 228, 255, 36 if self.hovered else 22)
-                glyph_c = QColor(255, 255, 255, 244)
+                tc = QColor(255, 255, 255, 42 if self.hovered else 26)
+                bc = QColor(215, 238, 255, 28 if self.hovered else 16)
+                glyph_c = QColor(255, 255, 255, 246)
             bt = QColor(255, 255, 255, 168)
             bb = QColor(255, 255, 255, 74)
             shadow_a = 38
@@ -223,8 +223,8 @@ class CircleGlyphTile(QWidget):
                 bc = QColor(222, 236, 255, 192)
                 glyph_c = QColor("#007AFF")
             else:
-                tc = QColor(24, 120, 242, 112 if self.hovered else 86)
-                bc = QColor(4, 82, 216, 118 if self.hovered else 92)
+                tc = QColor(255, 255, 255, 52 if self.hovered else 34)
+                bc = QColor(16, 98, 224, 48 if self.hovered else 32)
                 glyph_c = QColor(255, 255, 255, 248)
             bt = QColor(255, 255, 255, 166)
             bb = QColor(255, 255, 255, 72)
@@ -269,7 +269,7 @@ class NowPlayingTile(QWidget):
         self.w = 144
         self.h = 140
         self.setFixedSize(self.w + self.pad * 2, self.h + self.pad * 2)
-        self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        ui.set_interactive_cursor(self)
 
     def set_track(self, title: str, artist: str, playing: bool, art_path: str = "") -> None:
         self.title = title or "Not Playing"
@@ -308,8 +308,8 @@ class NowPlayingTile(QWidget):
 
         glass = ui.render_glass_pixmap(
             w, h, radius=26.0,
-            top_color=QColor(255, 255, 255, 44),
-            bottom_color=QColor(180, 222, 255, 28),
+            top_color=QColor(255, 255, 255, 34),
+            bottom_color=QColor(210, 234, 255, 22),
             border_top=QColor(255, 255, 255, 168),
             border_bottom=QColor(255, 255, 255, 78),
             sheen_alpha=40,
@@ -381,11 +381,12 @@ class GlassSliderTile(QWidget):
         self.show_airplay = show_airplay
         self.edit_mode = False
         self._dragging = False
+        self.hovered = False
         self.pad = 6
         self.w = 296
         self.h = 66
         self.setFixedSize(self.w + self.pad * 2, self.h + self.pad * 2)
-        self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        ui.set_interactive_cursor(self)
 
     def set_value_silent(self, val: int) -> None:
         if not self._dragging:
@@ -421,8 +422,19 @@ class GlassSliderTile(QWidget):
         if self._dragging:
             self._update_from_x(e.position().x())
 
+    def enterEvent(self, e) -> None:
+        self.hovered = True
+        self.update()
+        super().enterEvent(e)
+
+    def leaveEvent(self, e) -> None:
+        self.hovered = False
+        self.update()
+        super().leaveEvent(e)
+
     def mouseReleaseEvent(self, e) -> None:
         self._dragging = False
+        self.update()
         super().mouseReleaseEvent(e)
 
     def paintEvent(self, e) -> None:
@@ -432,51 +444,52 @@ class GlassSliderTile(QWidget):
         pad = self.pad
         w, h = self.w, self.h
 
+        # Neutral ultra-clear Liquid Glass capsule matching Apple macOS Tahoe 26 (step_28!)
         glass = ui.render_glass_pixmap(
             w, h, radius=24.0,
-            top_color=QColor(16, 116, 242, 92),
-            bottom_color=QColor(0, 74, 212, 104),
-            border_top=QColor(255, 255, 255, 174),
+            top_color=QColor(255, 255, 255, 42 if self.hovered else 28),
+            bottom_color=QColor(210, 236, 255, 32 if self.hovered else 20),
+            border_top=QColor(255, 255, 255, 178),
             border_bottom=QColor(255, 255, 255, 86),
-            sheen_alpha=44,
-            shadow_pad=pad, shadow_alpha=44,
+            sheen_alpha=36,
+            shadow_pad=pad, shadow_alpha=42,
             dpr=self.devicePixelRatioF(),
             widget=self, variant="clear",
         )
         p.drawPixmap(0, 0, glass)
 
         # Title (nudge right slightly in edit mode so '-' badge never overlaps label)
-        p.setPen(QColor(255, 255, 255, 248))
+        p.setPen(QColor(255, 255, 255, 250))
         p.setFont(ui.ui_font(9, QFont.Weight.DemiBold))
         tx_off = 22 if self.edit_mode else 15
         p.drawText(QRectF(pad + tx_off, pad + 8, 140, 18), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, self.title)
 
         tr = self._track_rect()
-        # Track background
+        bar_h = 5.0
+        by = tr.center().y() - bar_h / 2.0
+
+        # Unfilled clear white track
         track_path = QPainterPath()
-        track_path.addRoundedRect(QRectF(tr.left(), tr.center().y() - 3.0, tr.width(), 6.0), 3.0, 3.0)
-        p.fillPath(track_path, QColor(0, 30, 92, 92))
+        track_path.addRoundedRect(QRectF(tr.left(), by, tr.width(), bar_h), bar_h / 2.0, bar_h / 2.0)
+        p.fillPath(track_path, QColor(255, 255, 255, 62))
 
-        # Active fill
-        fill_w = max(8.0, tr.width() * (self.value / 100.0))
+        # Crisp solid white filled progress pill (real Apple Tahoe 26 bar!)
+        fill_w = max(bar_h, tr.width() * (self.value / 100.0))
         fill_path = QPainterPath()
-        fill_path.addRoundedRect(QRectF(tr.left(), tr.center().y() - 3.0, fill_w, 6.0), 3.0, 3.0)
-        fg = QLinearGradient(tr.left(), 0, tr.left() + fill_w, 0)
-        fg.setColorAt(0.0, QColor(255, 255, 255, 215))
-        fg.setColorAt(1.0, QColor(220, 244, 255, 245))
-        p.fillPath(fill_path, fg)
+        fill_path.addRoundedRect(QRectF(tr.left(), by, fill_w, bar_h), bar_h / 2.0, bar_h / 2.0)
+        p.fillPath(fill_path, QColor(255, 255, 255, 246))
 
-        # Crisp white capsule thumb matching Image 2
-        thumb_w, thumb_h = 34.0, 21.0
-        tx = tr.left() + (tr.width() - thumb_w) * (self.value / 100.0)
-        ty = tr.center().y() - thumb_h / 2.0
-        thumb = QRectF(tx, ty, thumb_w, thumb_h)
-        p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(QColor(0, 24, 70, 55))
-        p.drawRoundedRect(thumb.translated(0, 1.8), thumb_h / 2.0, thumb_h / 2.0)
-        p.setPen(QPen(QColor(255, 255, 255, 240), 1.0))
-        p.setBrush(QColor(252, 254, 255, 252))
-        p.drawRoundedRect(thumb, thumb_h / 2.0, thumb_h / 2.0)
+        # Delicate glossy knob appears ONLY on hover/drag (clean minimalist bar at rest)
+        if self.hovered or self._dragging:
+            kx = max(tr.left() + 7.0, min(tr.right() - 7.0, tr.left() + tr.width() * (self.value / 100.0)))
+            ky = tr.center().y()
+            knob = QRectF(kx - 7.5, ky - 7.5, 15.0, 15.0)
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(QColor(0, 24, 70, 52))
+            p.drawEllipse(knob.translated(0, 1.4))
+            p.setPen(QPen(QColor(255, 255, 255, 245), 1.0))
+            p.setBrush(QColor(252, 254, 255, 255))
+            p.drawEllipse(knob)
 
         # Left / Right glyphs
         ic_c = QColor(255, 255, 255, 224)
@@ -513,7 +526,7 @@ class GalleryTile(QWidget):
             h = 48
         self.tw, self.th = w, h
         self.setFixedSize(w, h)
-        self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        ui.set_interactive_cursor(self)
 
     def enterEvent(self, e) -> None:
         self.hovered = True
@@ -642,7 +655,7 @@ class EditPillButton(QWidget):
         self.edit_mode = False
         self.hovered = False
         self.setFixedSize(116, 30)
-        self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        ui.set_interactive_cursor(self)
 
     def enterEvent(self, e) -> None:
         self.hovered = True

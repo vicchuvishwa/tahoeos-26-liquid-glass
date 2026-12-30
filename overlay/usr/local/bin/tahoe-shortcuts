@@ -76,7 +76,7 @@ class ModelActionBanner(QWidget):
         super().__init__(parent)
         self.hovered = False
         self.setFixedHeight(52)
-        self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        ui.set_interactive_cursor(self)
 
     def enterEvent(self, e) -> None:
         self.hovered = True
@@ -131,7 +131,7 @@ class StripGlyphButton(QWidget):
         self.hovered = False
         self.setFixedSize(48, 48)
         self.setToolTip(tip)
-        self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        ui.set_interactive_cursor(self)
 
     def enterEvent(self, e) -> None:
         self.hovered = True

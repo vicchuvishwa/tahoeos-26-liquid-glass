@@ -92,7 +92,7 @@ class WeatherWidget(QWidget):
         self.card_w = 332
         self.card_h = 156
         self.setFixedSize(self.card_w + self.shadow_pad * 2, self.card_h + self.shadow_pad * 2)
-        self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        ui.set_interactive_cursor(self)
         self.setToolTip("Click to refresh live weather (Open-Meteo)")
         self._mode = ui.current_mode()
 
@@ -127,13 +127,13 @@ class WeatherWidget(QWidget):
         w, h = self.card_w, self.card_h
 
         if self._mode == "dark":
-            tc = QColor(28, 56, 98, 92 if self.hovered else 72)
-            bc = QColor(18, 42, 82, 78 if self.hovered else 62)
+            tc = QColor(28, 56, 98, 62 if self.hovered else 42)
+            bc = QColor(18, 42, 82, 52 if self.hovered else 34)
             bt = QColor(255, 255, 255, 138)
             bb = QColor(160, 210, 255, 68)
         else:
-            tc = QColor(32, 78, 136, 76 if self.hovered else 58)
-            bc = QColor(20, 62, 122, 62 if self.hovered else 44)
+            tc = QColor(255, 255, 255, 48 if self.hovered else 32)
+            bc = QColor(205, 228, 252, 38 if self.hovered else 24)
             bt = QColor(255, 255, 255, 156)
             bb = QColor(220, 240, 255, 76)
 
@@ -209,7 +209,7 @@ class AIQuickActionsWidget(QWidget):
         self._mode = ui.current_mode()
         self.setFixedSize(self.card_s + self.shadow_pad * 2, self.card_s + self.shadow_pad * 2)
         self.setMouseTracking(True)
-        self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        ui.set_interactive_cursor(self)
         self.setToolTip("AI Search · Camera · Voice · Shortcuts")
 
     def set_mode(self, mode: str) -> None:
@@ -316,7 +316,7 @@ class MountainPhotoWidget(QWidget):
         self.card_s = 159
         self.hovered = False
         self.setFixedSize(self.card_s + self.shadow_pad * 2, self.card_s + self.shadow_pad * 2)
-        self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        ui.set_interactive_cursor(self)
         self.setToolTip("Click to choose a custom widget photo")
         self._photo_pm: QPixmap = QPixmap()
         self.reload_photo()

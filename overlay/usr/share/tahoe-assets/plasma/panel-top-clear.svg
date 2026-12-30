@@ -1,18 +1,4 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="28" viewBox="0 0 128 28">
-  <defs>
-    <linearGradient id="barGlass" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#F6FBFF" stop-opacity="0.10"/>
-      <stop offset="86%" stop-color="#F6FBFF" stop-opacity="0.072"/>
-      <stop offset="100%" stop-color="#7DD3FC" stop-opacity="0.14"/>
-    </linearGradient>
-    <linearGradient id="barSpecular" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.24"/>
-      <stop offset="35%" stop-color="#FFFFFF" stop-opacity="0.46"/>
-      <stop offset="70%" stop-color="#7DD3FC" stop-opacity="0.30"/>
-      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.28"/>
-    </linearGradient>
-  </defs>
-  <rect x="0" y="0" width="128" height="28" fill="url(#barGlass)"/>
-  <line x1="0" y1="27.5" x2="128" y2="27.5" stroke="url(#barSpecular)" stroke-width="1"/>
+  <rect x="0" y="0" width="128" height="28" fill="#FFFFFF" fill-opacity="0.02"/>
 </svg>

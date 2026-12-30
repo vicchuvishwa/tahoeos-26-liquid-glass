@@ -154,8 +154,10 @@ if command -v kwriteconfig6 >/dev/null 2>&1; then
   kwriteconfig6 --file kdeglobals --group General --key toolBarFont "Inter,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"
   kwriteconfig6 --file kdeglobals --group WM --key activeFont "Inter,10,-1,5,600,0,0,0,0,0,0,0,0,0,0,1"
   kwriteconfig6 --file kdeglobals --group KDE --key AnimationDurationFactor "0.45"
-  kwriteconfig6 --file kcminputrc --group Mouse --key cursorTheme "MacTahoe-cursors"
+  kwriteconfig6 --file kcminputrc --group Mouse --key cursorTheme "${XCURSOR_THEME:-MacTahoe-cursors}"
   kwriteconfig6 --file kcminputrc --group Mouse --key cursorSize "24"
+  kwriteconfig6 --file kwinrc --group Plugins --key hidecursorEnabled "false"
+  kwriteconfig6 --file kwinrc --group Plugins --key shakecursorEnabled "false"
   kwriteconfig6 --file krunnerrc --group General --key FreeFloating "true"
   kwriteconfig6 --file baloofilerc --group "Basic Settings" --key "Indexing-Enabled" "false"
 

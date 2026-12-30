@@ -148,7 +148,7 @@ class FilterCircle(QWidget):
         self.hovered = False
         self.setFixedSize(46, 46)
         self.setToolTip(tip)
-        self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        ui.set_interactive_cursor(self)
 
     def set_active(self, val: bool) -> None:
         self.active = val
@@ -209,10 +209,10 @@ class SearchBarPill(QWidget):
         p.setRenderHint(QPainter.RenderHint.Antialiasing, True)
         glass = ui.render_glass_pixmap(
             self.width(), self.height(), radius=26.0,
-            top_color=QColor(250, 252, 255, 148),
-            bottom_color=QColor(228, 242, 255, 126),
+            top_color=QColor(255, 255, 255, 198),
+            bottom_color=QColor(238, 246, 255, 178),
             border_top=QColor(255, 255, 255, 248),
-            border_bottom=QColor(255, 255, 255, 150),
+            border_bottom=QColor(255, 255, 255, 165),
             sheen_alpha=44, shadow_pad=0, shadow_alpha=0,
             dpr=self.devicePixelRatioF(),
             widget=self, variant="clear",

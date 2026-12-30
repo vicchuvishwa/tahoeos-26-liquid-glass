@@ -91,6 +91,7 @@ rsync
 sudo
 archinstall
 virtualbox-guest-utils
+breeze-cursors
 zram-generator
 xdotool
 wmctrl

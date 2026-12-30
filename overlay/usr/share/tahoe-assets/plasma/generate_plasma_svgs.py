@@ -16,9 +16,9 @@ OUT_DIR = Path(__file__).resolve().parent
 def build_dock_and_bar_svg(dark: bool = False) -> str:
     if not dark:
         core_fill = "#F4FAFF"
-        core_op = "0.14"
+        core_op = "0.10"
         core_bot = "#BFE8FF"
-        core_bot_op = "0.10"
+        core_bot_op = "0.08"
         rim_tl = "#FFFFFF"
         rim_tl_op = "0.90"
         rim_tr = "#E2F4FF"
@@ -29,17 +29,17 @@ def build_dock_and_bar_svg(dark: bool = False) -> str:
         prism_c1 = "#7DD3FC"
         prism_c2 = "#C4B5FD"
         prism_op = "0.28"
-        top_fill = "#F6FBFF"
-        top_op = "0.10"
+        top_fill = "#FFFFFF"
+        top_op = "0.02"
         top_rim = "#FFFFFF"
-        top_rim_op = "0.44"
+        top_rim_op = "0.0"
         shad_c = "#041638"
         shad_ops = ("0.05", "0.09", "0.14")
     else:
         core_fill = "#0D1A30"
-        core_op = "0.30"
+        core_op = "0.24"
         core_bot = "#1B5FC7"
-        core_bot_op = "0.16"
+        core_bot_op = "0.12"
         rim_tl = "#E8F6FF"
         rim_tl_op = "0.62"
         rim_tr = "#9AD5FC"
@@ -51,9 +51,9 @@ def build_dock_and_bar_svg(dark: bool = False) -> str:
         prism_c2 = "#818CF8"
         prism_op = "0.24"
         top_fill = "#09152B"
-        top_op = "0.24"
+        top_op = "0.02"
         top_rim = "#D8EEFF"
-        top_rim_op = "0.30"
+        top_rim_op = "0.0"
         shad_c = "#000512"
         shad_ops = ("0.08", "0.15", "0.22")
 
@@ -226,52 +226,26 @@ def build_dock_and_bar_svg(dark: bool = False) -> str:
   <g id="mask-bottom"><rect x="{mx1}" y="{my2}" width="{m}" height="{c}" fill="#000000"/></g>
   <g id="mask-bottomright"><path d="M{mx3} {my2} A{c} {c} 0 0 1 {mx2} {my3} L{mx2} {my2} Z" fill="#000000"/></g>
 
-  <!-- north-* ultra-clear edge-to-edge Liquid Glass top menu bar -->
+  <!-- north-* 0%-style crystal-transparent top menu bar (zero bottom hairline, matches real macOS Tahoe 26) -->
   <g id="north-topleft"><rect x="{nx0}" y="{ny0}" width="{nc}" height="{nc}" fill="url(#northGlass)"/></g>
   <g id="north-top"><rect x="{nx0+nc}" y="{ny0}" width="{nw}" height="{nc}" fill="url(#northGlass)"/></g>
   <g id="north-topright"><rect x="{nx0+nc+nw}" y="{ny0}" width="{nc}" height="{nc}" fill="url(#northGlass)"/></g>
   <g id="north-left"><rect x="{nx0}" y="{ny0+nc}" width="{nc}" height="{nh}" fill="url(#northGlass)"/></g>
   <g id="north-center"><rect x="{nx0+nc}" y="{ny0+nc}" width="{nw}" height="{nh}" fill="url(#northGlass)"/></g>
   <g id="north-right"><rect x="{nx0+nc+nw}" y="{ny0+nc}" width="{nc}" height="{nh}" fill="url(#northGlass)"/></g>
-  <g id="north-bottomleft">
-    <rect x="{nx0}" y="{ny0+nc+nh}" width="{nc}" height="{nc}" fill="url(#northGlass)"/>
-    <line x1="{nx0}" y1="{ny0+nc+nh+nc-0.5}" x2="{nx0+nc}" y2="{ny0+nc+nh+nc-0.5}" stroke="{top_rim}" stroke-opacity="{top_rim_op}" stroke-width="1"/>
-  </g>
-  <g id="north-bottom">
-    <rect x="{nx0+nc}" y="{ny0+nc+nh}" width="{nw}" height="{nc}" fill="url(#northGlass)"/>
-    <line x1="{nx0+nc}" y1="{ny0+nc+nh+nc-0.5}" x2="{nx0+nc+nw}" y2="{ny0+nc+nh+nc-0.5}" stroke="{top_rim}" stroke-opacity="{top_rim_op}" stroke-width="1"/>
-  </g>
-  <g id="north-bottomright">
-    <rect x="{nx0+nc+nw}" y="{ny0+nc+nh}" width="{nc}" height="{nc}" fill="url(#northGlass)"/>
-    <line x1="{nx0+nc+nw}" y1="{ny0+nc+nh+nc-0.5}" x2="{nx0+nc*2+nw}" y2="{ny0+nc+nh+nc-0.5}" stroke="{top_rim}" stroke-opacity="{top_rim_op}" stroke-width="1"/>
-  </g>
+  <g id="north-bottomleft"><rect x="{nx0}" y="{ny0+nc+nh}" width="{nc}" height="{nc}" fill="url(#northGlass)"/></g>
+  <g id="north-bottom"><rect x="{nx0+nc}" y="{ny0+nc+nh}" width="{nw}" height="{nc}" fill="url(#northGlass)"/></g>
+  <g id="north-bottomright"><rect x="{nx0+nc+nw}" y="{ny0+nc+nh}" width="{nc}" height="{nc}" fill="url(#northGlass)"/></g>
 </svg>
 """
 
 
 def build_top_bar_standalone_svg(dark: bool = False) -> str:
-    fill = "#F6FBFF" if not dark else "#09152B"
-    fill_op = "0.10" if not dark else "0.24"
-    rim = "#FFFFFF" if not dark else "#D8EEFF"
-    rim_op = "0.46" if not dark else "0.32"
-    prism = "#7DD3FC" if not dark else "#38BDF8"
+    fill = "#FFFFFF" if not dark else "#09152B"
+    fill_op = "0.02"
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="128" height="28" viewBox="0 0 128 28">
-  <defs>
-    <linearGradient id="barGlass" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="{fill}" stop-opacity="{fill_op}"/>
-      <stop offset="86%" stop-color="{fill}" stop-opacity="{float(fill_op)*0.72:.3f}"/>
-      <stop offset="100%" stop-color="{prism}" stop-opacity="0.14"/>
-    </linearGradient>
-    <linearGradient id="barSpecular" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="{rim}" stop-opacity="0.24"/>
-      <stop offset="35%" stop-color="{rim}" stop-opacity="{rim_op}"/>
-      <stop offset="70%" stop-color="{prism}" stop-opacity="0.30"/>
-      <stop offset="100%" stop-color="{rim}" stop-opacity="0.28"/>
-    </linearGradient>
-  </defs>
-  <rect x="0" y="0" width="128" height="28" fill="url(#barGlass)"/>
-  <line x1="0" y1="27.5" x2="128" y2="27.5" stroke="url(#barSpecular)" stroke-width="1"/>
+  <rect x="0" y="0" width="128" height="28" fill="{fill}" fill-opacity="{fill_op}"/>
 </svg>
 """
 

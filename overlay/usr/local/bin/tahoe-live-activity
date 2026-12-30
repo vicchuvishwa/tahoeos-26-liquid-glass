@@ -58,7 +58,7 @@ class LiveActivity(QWidget):
         self._anim.setDuration(220)
         self._anim.setEasingCurve(QEasingCurve.Type.OutCubic)
 
-        self.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        ui.set_interactive_cursor(self)
         self._tick_timer = QTimer(self)
         self._tick_timer.timeout.connect(self._tick)
         if self.total_secs > 0:

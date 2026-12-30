@@ -454,7 +454,42 @@ def ensure_overlay_platform() -> None:
         os.environ["QT_QPA_PLATFORM"] = "xcb"
 
 
+def is_vm_env() -> bool:
+    """Fast cached detection of VM / VirtualBox environment for cursor safety."""
+    virt = os.environ.get("TAHOE_IS_VM")
+    if virt == "1":
+        return True
+    try:
+        for p in ("/sys/class/dmi/id/sys_vendor", "/sys/class/dmi/id/product_name"):
+            if Path(p).is_file():
+                txt = Path(p).read_text(encoding="utf-8", errors="ignore").lower()
+                if any(k in txt for k in ("innotek", "virtualbox", "oracle", "vmware", "qemu", "kvm", "bochs")):
+                    return True
+    except Exception:
+        pass
+    return False
+
+
+def set_interactive_cursor(widget: QWidget) -> None:
+    """Use PointingHandCursor only on native bare-metal sessions.
+
+    On VirtualBox/XWayland, rapid cursor-shape swaps between Wayland wl_pointer
+    and XWayland xcb bitmaps (especially on frameless Tool windows) can cause
+    cursor flicker or blanking on click; ArrowCursor stays 100% visible & crisp.
+    """
+    from PyQt6.QtGui import QCursor
+    if is_vm_env() or os.environ.get("QT_QPA_PLATFORM", "").lower() == "xcb":
+        widget.setCursor(QCursor(Qt.CursorShape.ArrowCursor))
+    else:
+        widget.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+
+
+_XRANDR_CACHE: tuple[float, tuple[int, int, int, int] | None] = (0.0, None)
+
+
 def get_screen_bounds(widget: QWidget | None = None) -> tuple[int, int, int, int]:
+    global _XRANDR_CACHE
+    import time
     from PyQt6.QtGui import QCursor, QGuiApplication
 
     screen = None
@@ -481,13 +516,21 @@ def get_screen_bounds(widget: QWidget | None = None) -> tuple[int, int, int, int
                 left, top, sw, sh = full.left(), full.top(), full.width(), full.height()
 
     if not is_offscreen() and os.environ.get("DISPLAY"):
-        xr = run_cmd(["xrandr", "--current"], timeout=1.0)
-        if xr:
-            m = re.search(r"connected\s+(?:primary\s+)?(\d+)x(\d+)\+(\d+)\+(\d+)", xr)
-            if m:
-                xw, xh, xx, xy = int(m.group(1)), int(m.group(2)), int(m.group(3)), int(m.group(4))
-                if xw >= 320 and xh >= 240 and (sw > xw or sh > xh or left < xx or left >= xx + xw):
-                    left, top, sw, sh = xx, xy, xw, xh
+        now = time.monotonic()
+        cached_t, cached_rect = _XRANDR_CACHE
+        if cached_rect is None or (now - cached_t) > 3.0:
+            xr = run_cmd(["xrandr", "--current"], timeout=1.0)
+            parsed = None
+            if xr:
+                m = re.search(r"connected\s+(?:primary\s+)?(\d+)x(\d+)\+(\d+)\+(\d+)", xr)
+                if m:
+                    parsed = (int(m.group(3)), int(m.group(4)), int(m.group(1)), int(m.group(2)))
+            _XRANDR_CACHE = (now, parsed)
+            cached_rect = parsed
+        if cached_rect is not None:
+            xx, xy, xw, xh = cached_rect
+            if xw >= 320 and xh >= 240 and (sw > xw or sh > xh or left < xx or left >= xx + xw):
+                left, top, sw, sh = xx, xy, xw, xh
     return left, top, sw, sh
 
 
