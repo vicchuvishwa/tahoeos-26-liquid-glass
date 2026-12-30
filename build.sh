@@ -79,15 +79,18 @@ sed -i -E '/^(virtualbox-guest-utils-nox|grml-zsh-config|clonezilla|cloud-init|b
 awk 'NF && $1 !~ /^#/ && !seen[$0]++' "${PROFILE_DIR}/packages.x86_64" > "${PROFILE_DIR}/packages.x86_64.tmp"
 mv "${PROFILE_DIR}/packages.x86_64.tmp" "${PROFILE_DIR}/packages.x86_64"
 
-# Prevent terminus-font from overriding Inter/sans-serif with bitmap Terminus, and replace
-# VirtualBox's autostart vboxclient.desktop with a Wayland-safe launcher (no broken X11 VBoxClient
-# errors or duplicate VBoxDRMClient processes inside PURE_WAYLAND sessions).
+# Prevent terminus-font from overriding Inter/sans-serif with bitmap Terminus, and skip
+# VirtualBox's stock vboxclient.desktop (we ship our own unique Wayland-safe tahoe-vboxclient.desktop
+# so pacman never hits a file-conflict error AND PURE_WAYLAND never spawns duplicate VBoxDRMClient).
 if [[ -f "${PROFILE_DIR}/pacman.conf" ]]; then
-  sed -i '/^\[options\]/a NoExtract = etc/fonts/conf.d/*terminus*.conf etc/xdg/autostart/vboxclient.desktop' "${PROFILE_DIR}/pacman.conf"
+  sed -i -e '/^\[options\]/a NoExtract = etc/fonts/conf.d/*terminus*.conf' \
+         -e '/^\[options\]/a NoExtract = etc/xdg/autostart/vboxclient.desktop' \
+         "${PROFILE_DIR}/pacman.conf"
 fi
 
+rm -f "${AIROOTFS}/etc/xdg/autostart/vboxclient.desktop"
 mkdir -p "${AIROOTFS}/etc/xdg/autostart"
-cat > "${AIROOTFS}/etc/xdg/autostart/vboxclient.desktop" <<'EOF'
+cat > "${AIROOTFS}/etc/xdg/autostart/tahoe-vboxclient.desktop" <<'EOF'
 [Desktop Entry]
 Type=Application
 Encoding=UTF-8
@@ -464,6 +467,14 @@ echo "==> Running mkarchiso to build bootable ISO..."
 pacman -Scc --noconfirm >/dev/null 2>&1 || true
 df -h || true
 mkarchiso -v -w "${WORK_DIR}" -o "${OUT_DIR}" "${PROFILE_DIR}"
+
+echo "==> Verifying Wayland-safe VirtualBox autostart..."
+if [[ -f "${WORK_DIR}/x86_64/airootfs/etc/xdg/autostart/vboxclient.desktop" ]]; then
+  echo "==> NOTE: stock vboxclient.desktop was present; check NoExtract!"
+else
+  echo "==> OK: stock vboxclient.desktop excluded cleanly; tahoe-vboxclient.desktop active."
+fi
+ls -la "${WORK_DIR}/x86_64/airootfs/etc/xdg/autostart/" | grep -i vbox || true
 
 echo "==> Verifying fontconfig resolution inside built airootfs..."
 ls -la "${WORK_DIR}/x86_64/airootfs/etc/fonts/conf.d/" | grep -i terminus || echo "==> OK: No terminus fontconfig overrides present."
