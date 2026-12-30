@@ -1,0 +1,83 @@
+name: Build TahoeOS 26 Liquid Glass ISO
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "build.sh"
+      - "packages.x86_64.extra"
+      - "overlay/**"
+      - ".github/workflows/build-iso.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+      options: --privileged
+
+    steps:
+      - name: Free disk space check & install git
+        run: |
+          df -h
+          pacman -Sy --needed --noconfirm git
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build TahoeOS 26 Liquid Glass ISO
+        run: |
+          chmod +x build.sh overlay/usr/local/bin/tahoe-*
+          WORK_DIR=/tmp/tahoe-archiso-work OUT_DIR="$GITHUB_WORKSPACE/out" ./build.sh
+          ls -lh "$GITHUB_WORKSPACE/out"
+
+      - name: Upload bootable ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tahoeos-26-liquid-glass-iso
+          path: |
+            out/*.iso
+            out/SHA256SUMS
+          retention-days: 14
+
+  publish-release:
+    needs: build-iso
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download built ISO server-to-server
+        uses: actions/download-artifact@v4
+        with:
+          name: tahoeos-26-liquid-glass-iso
+          path: ./dist
+
+      - name: Prepare release assets
+        run: |
+          cd dist
+          ISO=$(ls *.iso | head -n1)
+          SIZE=$(stat -c%s "$ISO")
+          mkdir -p ../release_assets
+          cp SHA256SUMS ../release_assets/
+          if [ "$SIZE" -gt 1992294400 ]; then
+            split -b 1000m -d -a 2 "$ISO" "../release_assets/${ISO}.part"
+          else
+            cp "$ISO" ../release_assets/
+          fi
+          ls -lh ../release_assets/
+
+      - name: Publish GitHub Release v7.0-liquid-glass
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete "v7.0-liquid-glass" --repo "$GITHUB_REPOSITORY" --yes 2>/dev/null || true
+          gh release create "v7.0-liquid-glass" release_assets/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "TahoeOS 26 v7.0 — True Optical Liquid Glass Edition" \
+            --notes "Isolated v7.0 Optical Liquid Glass build (original v6.1 repo untouched): continuous-curvature squircle SDF Snell's Law refraction with chromatic dispersion, dual-lobe directional Fresnel specular rims, ultra-clear glass menu bar & floating dock, Clear vs Regular glass hierarchy (Widgets, Control Center, Sliders, Spotlight, Edit Mode drawer), Live Optics Studio in About TahoeOS 26 (Refraction/Clarity/Dispersion), Inter & JetBrains Mono fontconfig assertions, Alt+Space Spotlight fix, zstd squashfs, zram swap, and Oracle VirtualBox 7.2.24 smoothness."
